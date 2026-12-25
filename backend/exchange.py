@@ -7,12 +7,10 @@ import time
 from decimal import Decimal
 
 import httpx
-from binance_common.configuration import ConfigurationRestAPI
 from binance_common.constants import (
     SPOT_REST_API_MARKET_URL,
     SPOT_REST_API_TESTNET_URL,
 )
-from binance_sdk_spot.spot import Spot
 
 from .download import frame
 from .risk import floor_step
@@ -107,6 +105,10 @@ class Exchange:
             )
         ):
             k, s = cfg.keys(mode)
+            # The public observer only needs HTTP and market constants.
+            from binance_common.configuration import ConfigurationRestAPI
+            from binance_sdk_spot.spot import Spot
+
             self.api = Spot(
                 config_rest_api=ConfigurationRestAPI(
                     api_key=k,

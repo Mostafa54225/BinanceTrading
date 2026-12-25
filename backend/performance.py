@@ -1,5 +1,4 @@
 import numpy as np
-from scipy.stats import t as student
 
 
 def run_stats(profits):
@@ -23,13 +22,17 @@ def run_stats(profits):
 
 def monitor(trades):
     out = {}
+    if len(trades) > 1:
+        # Same inverse Student-t CDF used by scipy.stats.t.ppf.
+        from scipy.special import stdtrit
+
     for strategy in sorted({p["strategy"] for p in trades}):
         group = [p for p in trades if p["strategy"] == strategy][-100:]
         a = np.array([p["net"] for p in group])
         curve = np.r_[0, a.cumsum()]
         sd = a.std(ddof=1) if len(a) > 1 else 0
         upper = (
-            a.mean() + student.ppf(0.99, len(a) - 1) * sd / np.sqrt(len(a))
+            a.mean() + stdtrit(len(a) - 1, 0.99) * sd / np.sqrt(len(a))
             if len(a) > 1
             else np.inf
         )
