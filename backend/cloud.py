@@ -1,0 +1,231 @@
+"""Isolated single-account policy for the unattended Oracle Testnet deployment."""
+
+import math
+import time
+from typing import Literal
+
+from pydantic import Field, model_validator
+
+from . import active, five
+from .config import Plan, Risk, Settings
+from .execution import Unverified
+from .practice import PracticeBroker, TestnetEngine
+from .risk import check
+
+PAIRS = [
+    "DOGEUSDT",
+    "SHIBUSDT",
+    "PEPEUSDT",
+    "FLOKIUSDT",
+    "BONKUSDT",
+    "WIFUSDT",
+    "PENGUUSDT",
+    "TRUMPUSDT",
+]
+MODEL = "combined"
+
+
+def cloud_plan():
+    return Plan(
+        pairs=PAIRS,
+        strategies=["Channel"],
+        min_volume=100000,
+        limits=Risk(slots=1, trailing=False),
+    )
+
+
+class CloudSettings(Settings):
+    mode: Literal["TESTNET"] = "TESTNET"
+    capital: float = Field(20, ge=20, le=20)
+    plan: Plan = Field(default_factory=cloud_plan)
+    cloud_observe: bool = False
+    secure_cookie: Literal[True] = True
+
+    @model_validator(mode="after")
+    def locked(self):
+        if (
+            self.plan != cloud_plan()
+            or self.live_key
+            or self.live_secret
+            or self.live_activation
+        ):
+            raise ValueError("Cloud profile requires the fixed Testnet plan")
+        if self.cloud_observe:
+            if self.testnet_key or self.testnet_secret:
+                raise ValueError("Observer cannot have keys")
+        else:
+            self.keys("TESTNET")
+        return self
+
+
+class AllocatedExchange:
+    """Present a fixed cash reserve to the reconciler. Deposits and resets still mismatch."""
+
+    def __init__(self, exchange, state):
+        self.exchange = exchange
+        self.state = state
+
+    def __getattr__(self, name):
+        return getattr(self.exchange, name)
+
+    async def signed(self, method, **params):
+        account = await self.exchange.signed(method, **params)
+        if method != "get_account":
+            return account
+        balances = [dict(x) for x in account["balances"]]
+        (cash,) = [x for x in balances if x["asset"] == "USDT"]
+        free = float(cash["free"])
+        if not math.isfinite(free) or float(cash["locked"]) != 0:
+            raise Unverified("Invalid Testnet balance")
+        if not self.state.get("funded"):
+            if free < active.CAPITAL:
+                raise Unverified("Need at least 20 virtual USDT")
+            self.state["reserve"] = free - active.CAPITAL
+            cash["free"] = active.CAPITAL
+        else:
+            cash["free"] = free - self.state["reserve"]
+            if cash["free"] < 0:
+                raise Unverified("Testnet reserve mismatch")
+        return dict(account, balances=balances)
+
+
+class CloudBroker(PracticeBroker):
+    async def enter(self, sig, q, cid):
+        e = self.e
+        if (
+            e.mode != "TESTNET"
+            or e.ex.mode != "TESTNET"
+            or e.observer
+            or not e.auto
+            or e.state.get("active_model") != MODEL
+            or sig.get("strategy") != active.MODELS[MODEL]
+            or sig["symbol"] not in PAIRS
+            or e.book["positions"]
+            or not 0 < q * sig["entry"] <= min(e.auto_amount, self.free.get("USDT", 0))
+            or e.store.pending(e.mode)
+        ):
+            raise Unverified("Cloud allocation blocked")
+        await super().enter(sig, q, cid)
+
+
+class CloudEngine(TestnetEngine):
+    def __init__(self, cfg, store, mode=None, notify=None):
+        if not isinstance(cfg, CloudSettings) or not store.pg:
+            raise ValueError("Cloud requires PostgreSQL and the Testnet profile")
+        saved = store.load("TESTNET")
+        if saved is not None and (
+            saved.get("cloud") != 1
+            or saved.get("practice")
+            or not saved.get("auto_5m")
+            or saved.get("active_model") != MODEL
+            or saved["book"]["initial"] != active.CAPITAL
+            or Plan.model_validate(saved["plan"]) != cloud_plan()
+            or (saved.get("funded") and not 0 <= saved.get("reserve", -1) < math.inf)
+        ):
+            raise ValueError("Incompatible ledger. Reconcile before deployment.")
+        super().__init__(cfg, store, mode, notify)
+        self.ex = AllocatedExchange(self.ex, self.state)
+        self.broker = CloudBroker(self)
+        self.state.update(cloud=1, auto_5m=True, active_model=MODEL)
+        previous = saved["status"] if saved else "new"
+        if store.pending(self.mode):
+            self.state["review_required"] = True
+        if previous == "stopped":
+            self.state["status"] = "stopped"
+        # Persist a separate recovery flag so a second restart during warm-up is safe.
+        self.state["recovering"] = bool(
+            not self.observer
+            and previous in ("new", "running", "paused")
+            and (previous != "paused" or saved.get("recovering"))
+            and not self.state.get("review_required")
+        )
+
+    def recovery_ready(self, now):
+        if (
+            self.observer
+            or self.store.failed
+            or not self.state.get("funded")
+            or not self.broker.verified
+            or not 0 <= now - self.broker.last_sync <= 60
+            or not 0 <= now - self.metadata <= 2100
+            or not 0 <= now - self.feed < 10
+            or not 0 <= now - self.scan_time < 180
+            or self.store.pending(self.mode)
+            or check(self.book, now, self.plan.limits)
+            or check(active.budget(self, now), now, self.plan.limits)
+        ):
+            return False
+        bar = int(now // five.PERIOD) * five.PERIOD
+        needed = set(self.plan.pairs) & self.rules.keys()
+        if not needed or not self.book["positions"].keys() <= needed:
+            return False
+        if any(
+            not self.fresh(s) or not p.get("oco") or p.get("closing")
+            for s, p in self.book["positions"].items()
+        ):
+            return False
+        return all(
+            s in self.scanner
+            and self.scanner[s]["bar"] == bar
+            and self.scanner[s]["version"] == self.version
+            for s in needed
+        )
+
+    async def tick(self):
+        await super().tick()
+        if (
+            self.state.get("recovering")
+            and self.state["status"] == "paused"
+            and self.recovery_ready(time.time())
+        ):
+            self.state.update(status="running", recovering=False)
+            self.record("Cloud Testnet running after reconciliation and fresh 5m scan")
+
+    async def command(self, action, symbol=None, plan=None):
+        if action not in (
+            "start",
+            "resume",
+            "pause",
+            "stop",
+            "emergency",
+            "close",
+            "close_all",
+        ):
+            raise ValueError("Cloud profile is locked")
+        if action in ("start", "resume"):
+            if self.store.pending(self.mode) or not self.recovery_ready(time.time()):
+                raise ValueError("Wait for a verified cloud account and current scan")
+            self.state.pop("review_required", None)
+        if action in ("pause", "stop", "emergency", "start", "resume"):
+            self.state["recovering"] = False
+        await super().command(action, symbol, plan)
+
+    async def scanner_command(self, action, profile=None):
+        raise ValueError("Cloud scanner is locked")
+
+    def snapshot(self):
+        return dict(
+            super().snapshot(),
+            cloud=True,
+            recovering=self.state.get("recovering", False),
+        )
+
+    def problems(self, now):
+        issues = []
+        if not 0 <= now - self.feed < 15:
+            issues.append("market feed")
+        if not 0 <= now - self.scan_time < 180 or not any(
+            0 <= now - row["bar"] < 420 for row in self.scanner.values()
+        ):
+            issues.append("scanner")
+        if not self.observer and (
+            not self.broker.verified or now - self.broker.last_sync > 60
+        ):
+            issues.append("account verification")
+        if self.state["status"] == "emergency":
+            issues.append("emergency stop")
+        if self.state.get("recovering"):
+            issues.append("waiting for recovery")
+        if self.state.get("review_required"):
+            issues.append("review interrupted order")
+        return issues
