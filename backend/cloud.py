@@ -1,9 +1,11 @@
 """Isolated single-account policy for the unattended Oracle Testnet deployment."""
 
+import json
 import math
 import time
 from typing import Literal
 
+import httpx
 from pydantic import Field, model_validator
 
 from . import active, five
@@ -64,9 +66,50 @@ class AllocatedExchange:
     def __init__(self, exchange, state):
         self.exchange = exchange
         self.state = state
+        self._listed = None
 
     def __getattr__(self, name):
         return getattr(self.exchange, name)
+
+    async def get(self, path, weight=2, **params):
+        # Only these public scans can be scoped. Account/order reconciliation
+        # must still see unexpected holdings and orders across the account.
+        if params or path not in ("exchangeInfo", "ticker/24hr"):
+            return await self.exchange.get(path, weight, **params)
+        symbols = list(PAIRS)
+        if path == "ticker/24hr" and self._listed is not None:
+            symbols = self._listed
+            if not symbols:
+                return []
+        try:
+            data = await self.exchange.get(
+                path, weight, symbols=json.dumps(symbols, separators=(",", ":"))
+            )
+        except httpx.HTTPStatusError as exc:
+            if path != "exchangeInfo" or not self._unknown_symbol(exc):
+                raise
+            # A single delisting rejects the entire batch. Never fall back to
+            # materializing the full exchange catalog on a 256 MB instance.
+            data = {"symbols": []}
+            for symbol in symbols:
+                try:
+                    item = await self.exchange.get(path, weight, symbol=symbol)
+                except httpx.HTTPStatusError as single:
+                    if self._unknown_symbol(single):
+                        continue
+                    raise
+                data["symbols"].extend(item["symbols"])
+        if path == "exchangeInfo":
+            self._listed = [
+                m["symbol"] for m in data["symbols"] if m["symbol"] in PAIRS
+            ]
+        return data
+
+    @staticmethod
+    def _unknown_symbol(exc):
+        return (
+            exc.response.status_code == 400 and exc.response.json().get("code") == -1121
+        )
 
     async def signed(self, method, **params):
         account = await self.exchange.signed(method, **params)

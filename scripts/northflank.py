@@ -61,12 +61,16 @@ def configure(env):
         )
     env.update(
         MERIDIAN_CLOUD="1",
+        MERIDIAN_NORTHFLANK="1",
         MERIDIAN_LOCAL_NEWS="1",
         MODE="TESTNET",
         CAPITAL="20",
         CLOUD_OBSERVE=observe,
         DATABASE_URL=db,
-        PASSWORD_HASH=PasswordHasher(parallelism=1).hash(password),
+        # Argon2id uses the encoded parameters again on every login.
+        PASSWORD_HASH=PasswordHasher(
+            memory_cost=19456, time_cost=3, parallelism=1
+        ).hash(password),
     )
 
 

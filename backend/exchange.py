@@ -83,6 +83,44 @@ def liquidity(book, notional):
     )
 
 
+class CompactTestnet:
+    """Use the Binance SDK transport without importing the full model registry."""
+
+    routes = {
+        "get_account": ("GET", "account"),
+        "get_open_orders": ("GET", "openOrders"),
+        "my_trades": ("GET", "myTrades"),
+        "get_order": ("GET", "order"),
+        "get_order_list": ("GET", "orderList"),
+        "delete_order": ("DELETE", "order"),
+        "delete_order_list": ("DELETE", "orderList"),
+        "new_order": ("POST", "order"),
+        "order_list_oco": ("POST", "orderList/oco"),
+    }
+
+    def __init__(self, config):
+        self.config = config
+
+    def request(self, method, params):
+        import requests
+        from binance_common.utils import send_request
+
+        verb, resource = self.routes[method]
+        if self.config.base_path != "https://testnet.binance.vision":
+            raise RuntimeError("Testnet required")
+        # A private request must never follow a redirect with API headers.
+        with requests.Session() as session:
+            session.max_redirects = 0
+            return send_request(
+                session,
+                self.config,
+                method=verb,
+                path="/api/v3/" + resource,
+                payload=params,
+                is_signed=True,
+            ).data()
+
+
 class Exchange:
     def __init__(self, cfg, mode):
         if mode not in ("TESTNET", "PAPER", "BACKTEST"):
@@ -107,17 +145,15 @@ class Exchange:
             k, s = cfg.keys(mode)
             # The public observer only needs HTTP and market constants.
             from binance_common.configuration import ConfigurationRestAPI
-            from binance_sdk_spot.spot import Spot
 
-            self.api = Spot(
-                config_rest_api=ConfigurationRestAPI(
-                    api_key=k,
-                    api_secret=s,
-                    base_path=SPOT_REST_API_TESTNET_URL,
-                    retries=0,
-                    timeout=12000,
-                )
-            ).rest_api
+            config = ConfigurationRestAPI(
+                api_key=k,
+                api_secret=s,
+                base_path=SPOT_REST_API_TESTNET_URL,
+                retries=0,
+                timeout=12000,
+            )
+            self.api = CompactTestnet(config)
         self.lock = asyncio.Lock()
         self.ready = 0.0
         self.skew = None
@@ -160,15 +196,7 @@ class Exchange:
         ):
             raise RuntimeError("entry no longer allowed")
         try:
-            response = await asyncio.to_thread(getattr(self.api, method), **params)
-            data = response.data()
-            return (
-                [row if isinstance(row, dict) else row.to_dict() for row in data]
-                if isinstance(data, list)
-                else data
-                if isinstance(data, dict)
-                else data.to_dict()
-            )
+            return await asyncio.to_thread(self.api.request, method, params)
         except Exception as e:
             if type(e).__name__ in ("TooManyRequestsError", "RateLimitBanError"):
                 self.ready = time.monotonic() + 180

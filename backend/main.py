@@ -64,6 +64,7 @@ def create_app(cfg=None, online=True):
     cloud = isinstance(cfg, CloudSettings)
     sessions = {}
     hits = defaultdict(deque)
+    last_sweep = 0.0
     gate = asyncio.Lock()
     password_gate = asyncio.Lock()
     ph = PasswordHasher()
@@ -104,9 +105,15 @@ def create_app(cfg=None, online=True):
 
     @app.middleware("http")
     async def security(request: Request, call_next):
+        nonlocal last_sweep
         path = request.url.path
         now = time.time()
         if path.startswith("/api/"):
+            if now - last_sweep >= 60:
+                last_sweep = now
+                for key in list(hits):
+                    if not hits[key] or hits[key][-1] < now - 60:
+                        del hits[key]
             if int(request.headers.get("content-length", "0")) > 32768:
                 return Response(status_code=413)
             login = path == "/api/login"
@@ -168,7 +175,11 @@ def create_app(cfg=None, online=True):
             await health()
             problems = engine.problems(time.time())
             return JSONResponse(
-                {"ok": not problems, "issues": problems}, 503 if problems else 200
+                {"ok": not problems, "issues": problems},
+                503 if problems else 200,
+                headers={"X-Meridian-Build": "compact-1"}
+                if os.getenv("MERIDIAN_NORTHFLANK") == "1"
+                else None,
             )
 
         @app.get("/stock-watch.json")
