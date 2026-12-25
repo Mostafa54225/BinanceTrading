@@ -177,7 +177,7 @@ def create_app(cfg=None, online=True):
             return JSONResponse(
                 {"ok": not problems, "issues": problems},
                 503 if problems else 200,
-                headers={"X-Meridian-Build": "compact-1"}
+                headers={"X-Meridian-Build": "entry-checks-1"}
                 if os.getenv("MERIDIAN_NORTHFLANK") == "1"
                 else None,
             )
@@ -235,10 +235,16 @@ def create_app(cfg=None, online=True):
             job=bool(engine.job and not engine.job.done()),
         )
 
+    def chart_allowed(owner, symbol):
+        # Reference markets remain read-only, independent of order eligibility.
+        return symbol in owner.rules or (
+            cloud and (symbol in ("BTCUSDT", "ETHUSDT") or symbol in owner.plan.pairs)
+        )
+
     def chart_engine(symbol: Pair, source: chart.Source):
         if (
             engine.mode == "BACKTEST"
-            or symbol not in engine.rules
+            or not chart_allowed(engine, symbol)
             or (source == "testnet" and engine.mode != "TESTNET")
         ):
             raise HTTPException(404)
@@ -271,7 +277,7 @@ def create_app(cfg=None, online=True):
                 owner is engine
                 and now < expiry
                 and now - last < 1800
-                and symbol in owner.rules
+                and chart_allowed(owner, symbol)
             )
 
         return StreamingResponse(

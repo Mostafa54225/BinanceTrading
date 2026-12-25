@@ -509,3 +509,51 @@ label {
     font-size: 12px;
   }
 }
+
+.check-group {
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  margin-top: 6px;
+}
+.check-group summary {
+  cursor: pointer;
+  padding: 9px 0;
+}
+.check-group summary span {
+  float: inline-end;
+  font-size: 12px;
+}
+.check-group .check-row {
+  padding: 4px 0;
+}
+.check-row svg {
+  flex-shrink: 0;
+}
+.blockers {
+  color: #f5c277;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.scanner-only .max-h-\[306px\] {
+  max-height: none;
+}
+.scanner-only td {
+  padding-block: 6px;
+}
+.activity-grid {
+  align-items: start;
+}
+@media (max-width: 500px) {
+  .check-row {
+    flex-wrap: wrap;
+  }
+  .check-row span {
+    max-width: 85%;
+  }
+  .check-group summary span {
+    float: none;
+    display: block;
+    margin-inline-start: 15px;
+  }
+}

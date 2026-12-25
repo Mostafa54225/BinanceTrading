@@ -48,6 +48,67 @@ def enrich(out, m, q, h):
     out["trail_gap"] = 1.8 * q.atr
 
 
+def explain(out, m, q, h):
+    """Summarize the exact closed bars used by enrich. Never send NaN to JSON."""
+    x, f, a, b = (table.iloc[-1] for table in (out, m, q, h))
+    minute = m.index[-1].minute
+    strength = (a.close - a.low) / (a.high - a.low) if a.high > a.low else np.nan
+    common = dict(
+        history=b.slow > 0 and a.atr > 0 and f.atr > 0,
+        trend=b.mid > b.slow and b.rise and b.close > b.mid,
+        rising=b.fast > b.mid,
+        rsi=50 <= b.rsi <= 78,
+        volatility=b.atr / b.close < 0.032,
+        stable=f.close / m.close.iloc[-4] - 1 >= -0.04,
+        gap=x.combined_gap / f.close <= 0.06,
+        neutral=not x.combined_exit,
+    )
+    channel = dict(
+        quarter=minute % 15 == 0,
+        ceiling=a.close > a.ceiling,
+        prior=a.prior_inside,
+        volume15=a.ratio >= 1.5,
+        strength70=strength >= 0.7,
+        distance=a.close <= a.ceiling + 1.5 * a.atr,
+        support=a.close >= a.mid,
+    )
+    pullback = dict(
+        hour=minute == 0,
+        touch=b.low <= b.mid,
+        above=b.close > b.mid,
+        green=b.close > b.open,
+        previous=b.prior_below,
+        momentum=b.rsi > 50,
+        volume60=b.ratio >= 1.05,
+        confirm=a.ratio >= 1,
+        strength55=strength >= 0.55,
+    )
+    result = {
+        key: {k: bool(v) for k, v in group.items()}
+        for key, group in (
+            ("common", common),
+            ("channel", channel),
+            ("pullback", pullback),
+        )
+    }
+    result.update(
+        channel_ready=all(channel.values()), pullback_ready=all(pullback.values())
+    )
+    values = dict(
+        rsi=b.rsi,
+        volatility=100 * b.atr / b.close,
+        gap=100 * x.combined_gap / f.close,
+        volume15=a.ratio,
+        volume60=b.ratio,
+        strength70=100 * strength,
+        stable=100 * (f.close / m.close.iloc[-4] - 1),
+    )
+    result["values"] = {
+        k: float(v) if np.isfinite(v) else None for k, v in values.items()
+    }
+    return result
+
+
 def profit_exit(position, bar, price, peak, trail_gap):
     """Use a full post-entry hour. Never change the exchange's protective stop."""
     if bar - position["opened"] < 3600:

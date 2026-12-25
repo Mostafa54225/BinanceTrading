@@ -292,6 +292,15 @@ function Settings({ t, d, send }) {
 }
 function App() {
   const [profile, chooseProfile] = useState("pullback");
+  const [chartOn, setChartOn] = useState(
+    () => localStorage.meridianChart === "on",
+  );
+  const [visible, setVisible] = useState(!document.hidden);
+  useEffect(() => {
+    const change = () => setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", change);
+    return () => document.removeEventListener("visibilitychange", change);
+  }, []);
   const [ar, lang] = useState(localStorage.lang === "ar"),
     [d, set] = useState(),
     [err, error] = useState(""),
@@ -929,8 +938,35 @@ function App() {
                 )}
               </section>
             )}
-            <div className="split">
-              {!d.chart_stream ? (
+            {d.cloud && (
+              <div className="between">
+                <small>
+                  {t(
+                    "Select a pair to inspect its entry checks.",
+                    "اختر زوجاً لعرض شروط الدخول.",
+                  )}
+                </small>
+                <button
+                  aria-expanded={chartOn}
+                  onClick={() => {
+                    localStorage.meridianChart = chartOn ? "off" : "on";
+                    setChartOn(!chartOn);
+                  }}
+                >
+                  <ChartNoAxesCombined size={16} />
+                  {chartOn
+                    ? t("Hide chart", "إخفاء الرسم")
+                    : t("Show chart", "عرض الرسم")}{" "}
+                  · {pair}
+                </button>
+              </div>
+            )}
+            <div
+              className={
+                d.cloud && (!chartOn || !visible) ? "scanner-only" : "split"
+              }
+            >
+              {d.cloud && (!chartOn || !visible) ? null : !d.chart_stream ? (
                 <section className="box pad muted">
                   {t(
                     "Restart the dashboard server to enable streaming charts.",
@@ -1000,7 +1036,7 @@ function App() {
                         >
                           {label(x.action)}
                         </span>,
-                        fmt(x.score, 0),
+                        fmt(x.score, 2),
                         x.spread == null ? "—" : fmt(x.spread * 100, 3) + "%",
                       ])}
                     />

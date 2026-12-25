@@ -123,10 +123,12 @@ function History({ d, t }) {
 function CheckRow({ ok, title, value }) {
   return (
     <div className="check-row">
-      {ok ? (
+      {ok == null ? (
+        <Minus size={15} aria-label="Pending" className="muted" />
+      ) : ok ? (
         <Check size={15} className="good" />
       ) : (
-        <Minus size={15} color="#f6bd69" />
+        <X size={15} className="bad" aria-label="Failed" />
       )}
       <span>{title}</span>
       <bdi dir="ltr">{value}</bdi>
@@ -175,7 +177,12 @@ function PairChecks({ item, d, t, fmt, label }) {
           <CheckRow
             title={t("24h Spot volume", "حجم السوق الفوري خلال ٢٤ ساعة")}
             ok={item.spot_volume >= Math.max(2000000, d.plan.min_volume)}
-            value={fmt(item.spot_volume, 0) + " USDT"}
+            value={
+              fmt(item.spot_volume, 0) +
+              " / " +
+              fmt(Math.max(2000000, d.plan.min_volume), 0) +
+              " USDT"
+            }
           />
         )}
         {d.auto_5m && item.checks && (
@@ -229,14 +236,19 @@ function PairChecks({ item, d, t, fmt, label }) {
           </>
         )}
       </div>
-      <small>
-        {channel
-          ? t(
-              "Channel also requires 1.25× average volume, positive momentum and BTC trend, and volatility below 3%.",
-              "تتطلب الاستراتيجية حجم تداول يعادل ١٫٢٥ مرة من المتوسط وزخماً واتجاهاً إيجابياً لبيتكوين وتذبذباً أقل من ٣٪.",
-            )
-          : item.why}
-      </small>
+      {item.entry_checks && <EntryBreakdown {...{ item, d, t, fmt }} />}
+      {(!item.entry_checks ||
+        item.action !== "HOLD" ||
+        d.positions[item.symbol]) && (
+        <small>
+          {channel
+            ? t(
+                "Channel also requires 1.25× average volume, positive momentum and BTC trend, and volatility below 3%.",
+                "تتطلب الاستراتيجية حجم تداول يعادل ١٫٢٥ مرة من المتوسط وزخماً واتجاهاً إيجابياً لبيتكوين وتذبذباً أقل من ٣٪.",
+              )
+            : item.why}
+        </small>
+      )}
     </>
   );
 }
@@ -447,5 +459,285 @@ export function Practice({ d, t, send, fmt }) {
         </button>
       )}
     </section>
+  );
+}
+
+function EntryBreakdown({ item, d, t, fmt }) {
+  const checks = item.entry_checks,
+    ex = item.execution,
+    order = item.order_checks || {};
+  const titles = {
+    history: t(
+      "Valid hourly average and positive 5m / 15m ATR",
+      "متوسط ساعي صالح وتذبذب موجب لـ ٥ و١٥ دقيقة",
+    ),
+    trend: t(
+      "1h MA20 rising over 3 bars, above MA50, close above MA20",
+      "متوسط ٢٠ صاعد خلال ٣ ساعات وفوق ٥٠ والإغلاق أعلى منه",
+    ),
+    rising: t("1h MA9 > MA20", "متوسط ٩ أعلى من ٢٠ على الساعة"),
+    rsi: "1h RSI · 50–78",
+    volatility: "1h ATR / close < 3.2%",
+    stable: t("15m price change ≥ −4%", "تغير السعر خلال ١٥ دقيقة ≥ −٤٪"),
+    gap: t("Stop distance ≤ 6%", "مسافة الوقف ≤ ٦٪"),
+    neutral: t(
+      "No volatility or trend exit",
+      "لا توجد إشارة خروج بسبب التذبذب أو الاتجاه",
+    ),
+    quarter: t("15m candle just closed", "إغلاق شمعة ١٥ دقيقة الآن"),
+    ceiling: t(
+      "15m close > prior 24h high",
+      "إغلاق ١٥ دقيقة فوق أعلى سعر خلال ٢٤ ساعة سابقة",
+    ),
+    prior: t(
+      "Previous close ≤ its prior 24h high",
+      "الإغلاق السابق لم يتجاوز قمة اليوم السابق",
+    ),
+    volume15: t(
+      "15m volume ≥ 1.5× prior 20 bars’ mean",
+      "حجم ١٥ دقيقة ≥ ١٫٥ من متوسط آخر ٢٠ شمعة",
+    ),
+    strength70: t(
+      "15m close in top 30% of range",
+      "إغلاق ١٥ دقيقة في أعلى ٣٠٪ من النطاق",
+    ),
+    distance: t(
+      "Close ≤ breakout level + 1.5 ATR",
+      "الإغلاق ≤ مستوى الاختراق + ١٫٥ ATR",
+    ),
+    support: t("15m close ≥ MA20", "إغلاق ١٥ دقيقة ≥ متوسط ٢٠"),
+    hour: t("Hourly candle just closed", "إغلاق شمعة الساعة الآن"),
+    touch: t("1h low ≤ MA20", "أدنى سعر للساعة ≤ متوسط ٢٠"),
+    above: t("1h close > MA20", "إغلاق الساعة أعلى من متوسط ٢٠"),
+    green: t("1h close > open", "إغلاق الساعة أعلى من الافتتاح"),
+    previous: t(
+      "Previous hourly close ≤ its MA20",
+      "إغلاق الساعة السابقة ≤ متوسط ٢٠ حينها",
+    ),
+    momentum: "1h RSI > 50",
+    volume60: t(
+      "1h volume ≥ 1.05× prior 20 bars’ mean",
+      "حجم الساعة ≥ ١٫٠٥ من متوسط ٢٠ شمعة",
+    ),
+    confirm: t(
+      "15m volume ≥ 1× prior 20 bars’ mean",
+      "حجم ١٥ دقيقة ≥ متوسط ٢٠ شمعة",
+    ),
+    strength55: t(
+      "15m close in top 45% of range",
+      "إغلاق ١٥ دقيقة في أعلى ٤٥٪ من النطاق",
+    ),
+  };
+  const value = (k) => {
+    const key =
+      { confirm: "volume15", strength55: "strength70", momentum: "rsi" }[k] ||
+      k;
+    if (!(key in checks.values)) return "";
+    return (
+      fmt(checks.values[key]) +
+      (key.startsWith("volume") ? "×" : key === "rsi" ? "" : "%")
+    );
+  };
+  const group = (title, rows) => {
+    const failed = rows.filter(([, ok]) => ok === false);
+    const pending = rows.filter(([, ok]) => ok == null);
+    return (
+      <details className="check-group">
+        <summary>
+          <strong>{title}</strong>
+          <span
+            className={
+              failed.length ? "bad" : pending.length ? "muted" : "good"
+            }
+          >
+            {failed.length
+              ? failed.length + t(" failed", " غير مستوفى")
+              : pending.length
+                ? t("Pending", "قيد الانتظار")
+                : t("Passed", "مستوفى")}
+          </span>
+        </summary>
+        {rows.map(([title, ok, v]) => (
+          <CheckRow key={title} title={title} ok={ok} value={v} />
+        ))}
+      </details>
+    );
+  };
+  const section = (key, title) =>
+    group(
+      title,
+      Object.entries(checks[key]).map(([k, ok]) => [titles[k], ok, value(k)]),
+    );
+  const min = Math.max(2000000, d.plan.min_volume);
+  const why = [
+    item.spot_volume < min &&
+      t("Spot volume below minimum", "حجم التداول دون الحد الأدنى"),
+    item.score < item.cutoff &&
+      t("Score below minimum", "النقاط أقل من المطلوب"),
+    !checks.common.trend &&
+      t("Hourly trend not bullish", "اتجاه الساعة غير صاعد"),
+    Object.values(checks.common).includes(false) &&
+      checks.common.trend &&
+      t("Shared checks failed", "شروط مشتركة غير مستوفاة"),
+    !checks.channel_ready &&
+      !checks.pullback_ready &&
+      (!checks.channel.quarter
+        ? t(
+            "No 15m or hourly close on this scan",
+            "لم تغلق شمعة ربع ساعة أو ساعة في هذا الفحص",
+          )
+        : t("Neither setup confirmed", "لم تتأكد أي من الإشارتين")),
+    ex &&
+      item.quote_volume < d.plan.min_volume &&
+      t("Low Testnet volume", "حجم الشبكة التجريبية منخفض"),
+    ex?.minimum > d.auto_amount &&
+      t("Order cap below exchange minimum", "سقف الطلب دون حد المنصة"),
+    order.size === false && t("Order size rejected", "حجم الطلب مرفوض"),
+  ].filter(Boolean);
+  const rate = (v) => fmt(v * 100, 3) + "%";
+  const limit = d.plan.max_spread;
+  const atMost = (v, b) => (v == null ? null : v <= b);
+  return (
+    <>
+      {why.length > 0 && !d.positions[item.symbol] && (
+        <p className="blockers">{why.join(" · ")}</p>
+      )}
+      <small>
+        {t(
+          "All shared checks and either entry setup must pass. Values use closed candles.",
+          "يلزم تحقق الشروط المشتركة وإحدى طريقتي الدخول. القيم من الشموع المغلقة.",
+        )}
+      </small>
+      {section("common", t("Shared checks", "الشروط المشتركة"))}
+      {section(
+        "channel",
+        t("Channel · 15m breakout", "القناة · اختراق ربع ساعة"),
+      )}
+      {section("pullback", t("Trend Pullback · 1h", "التراجع · ساعة"))}
+      {ex &&
+        group(t("Testnet eligibility", "أهلية الشبكة التجريبية"), [
+          [
+            t(
+              "Entry window open after close",
+              "فترة الدخول بعد الإغلاق مفتوحة",
+            ),
+            ex.window,
+            "≤ " + d.auto_max_age + "s",
+          ],
+          [
+            t(
+              "Storage online, no recovery review",
+              "التخزين متصل ولا توجد مراجعة معلقة",
+            ),
+            ex.ready,
+          ],
+          [
+            t("Engine running, funded and synced", "المحرك يعمل وممول ومتزامن"),
+            d.status === "running" &&
+              !d.observer &&
+              d.cash != null &&
+              ex.synced &&
+              !d.recovering,
+          ],
+          [
+            t("No risk or performance block", "لا قيود مخاطر أو أداء"),
+            !d.reason && !ex.suspended,
+          ],
+          [
+            t(
+              "No open position or attempt this bar",
+              "لا صفقة مفتوحة أو محاولة في الشمعة",
+            ),
+            !Object.keys(d.positions).length && !ex.attempted,
+          ],
+          [
+            t("Listed pair and fresh quote", "زوج مدرج وسعر حديث"),
+            ex.listed && ex.fresh,
+          ],
+          [
+            t(
+              "Market order and OCO protection supported",
+              "أوامر السوق والحماية متاحة",
+            ),
+            ex.protected,
+          ],
+          [
+            t("Testnet volume ≥ minimum", "حجم الشبكة التجريبية ≥ الحد الأدنى"),
+            item.quote_volume >= d.plan.min_volume,
+            fmt(item.quote_volume, 0) +
+              " / " +
+              fmt(d.plan.min_volume, 0) +
+              " USDT",
+          ],
+          [
+            t("Order cap ≥ minimum", "سقف الطلب ≥ الحد الأدنى"),
+            ex.minimum == null ? null : d.auto_amount >= ex.minimum,
+            fmt(d.auto_amount) + " / " + fmt(ex.minimum) + " USDT",
+          ],
+        ])}
+      {ex &&
+        group(
+          t("After a BUY signal · order checks", "بعد إشارة شراء · شروط الطلب"),
+          [
+            [
+              t("Fresh, valid order book", "دفتر أوامر صالح وحديث"),
+              order.book === false ? false : order.quote,
+            ],
+            [
+              t("Quote vs ask ≤ 0.3%", "فرق السعر عن العرض ≤ ٠٫٣٪"),
+              atMost(order.quote_gap, 0.003),
+              rate(order.quote_gap),
+            ],
+            [
+              t("Ask vs Spot ≤ 1%", "فرق العرض عن السوق ≤ ١٪"),
+              atMost(order.spot_gap, 0.01),
+              rate(order.spot_gap),
+            ],
+            [
+              t("Spread ≤ ", "الفارق ≤ ") + rate(limit),
+              atMost(order.spread, limit),
+              rate(order.spread),
+            ],
+            [
+              t("Slippage ≤ ", "الانزلاق ≤ ") + rate(limit),
+              atMost(order.slip, limit),
+              rate(order.slip),
+            ],
+            [
+              t("Depth ≥ ", "العمق ≥ ") + fmt(3 * d.auto_amount) + " USDT",
+              order.depth == null ? null : order.depth >= 3 * d.auto_amount,
+              fmt(order.depth),
+            ],
+            [
+              t(
+                "Round-trip cost ≤ 25% of stop gap",
+                "تكلفة التداول ≤ ٢٥٪ من مسافة الوقف",
+              ),
+              order.cost == null ? null : order.cost > 0 && order.cost <= 0.25,
+              rate(order.cost),
+            ],
+            [
+              t("Valid stop and target prices", "الوقف والهدف ضمن حدود المنصة"),
+              order.prices,
+            ],
+            [
+              t("Reward/risk ≥ ", "العائد للمخاطرة ≥ ") + d.plan.limits.rr,
+              order.reward == null ? null : order.reward >= d.plan.limits.rr,
+              fmt(order.reward),
+            ],
+            [
+              t(
+                "Risk budget, lot size and protective sell minimum",
+                "ميزانية المخاطر والكمية والحد الأدنى للبيع الوقائي",
+              ),
+              order.experiment,
+            ],
+            [
+              t("Final wallet and size limits", "حدود المحفظة والحجم النهائية"),
+              order.experiment === false ? null : order.size,
+            ],
+          ],
+        )}
+    </>
   );
 }

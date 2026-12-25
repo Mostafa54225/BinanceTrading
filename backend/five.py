@@ -164,7 +164,7 @@ async def refresh(e, client, bar):
                 at=time.time(),
                 quote_volume=volume,
                 spread=spread,
-                signals=[item],
+                signals=[{k: v for k, v in item.items() if k != "entry_checks"}],
             )
         except (
             httpx.HTTPError,
@@ -243,6 +243,7 @@ async def decide(e, bar, order_plan):
         s = row["symbol"]
         if row["action"] != "BUY" or row["strategy"] != name:
             continue
+        row["order_checks"] = {}
         e.auto_note = f"{s} · waiting for volume and a fresh Testnet quote"
         if (
             s not in e.plan.pairs
@@ -262,10 +263,20 @@ async def decide(e, bar, order_plan):
                 await e.ex.get("depth", 5, symbol=s, limit=100), e.auto_amount
             )
         except ValueError:
+            row["order_checks"]["book"] = False
             continue
         if e.guard() or not 0 <= time.time() - bar <= MAX_AGE:
             return
         e.auto_note = f"{s} · spread, depth or Spot/Testnet price gap outside limits"
+        row["order_checks"].update(
+            book=True,
+            quote=e.fresh(s),
+            quote_gap=abs(e.prices[s][0] / depth["ask"] - 1) if s in e.prices else None,
+            spot_gap=abs(depth["ask"] / row["entry"] - 1),
+            spread=depth["spread"],
+            slip=depth["slip"],
+            depth=depth["depth"],
+        )
         if (
             not e.fresh(s)
             or abs(e.prices[s][0] / depth["ask"] - 1) > 0.003
@@ -279,8 +290,10 @@ async def decide(e, bar, order_plan):
         else:
             sig, q = order_plan(e, s, r, depth, time.time())
         if not q:
+            row["order_checks"]["size"] = False
             e.auto_note = f"{s} · risk or exchange size limit"
             continue
+        row["order_checks"]["size"] = True
         sig.update(
             strategy=name,
             regime=row["regime"],

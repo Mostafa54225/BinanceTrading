@@ -52,19 +52,18 @@ def indicators(df, minutes):
     return f
 
 
-def signals(df):
+def signals(df, diagnostics=None):
     """Return five-minute close-indexed flags. Resampled rows appear only at their close."""
     m = indicators(df, 5)
     q = indicators(df, 15)
     h = indicators(df, 60)
     q["ceiling"] = q.high.shift().rolling(96).max()
-    q["breakout"] = (q.close > q.ceiling) & (q.close.shift() <= q.ceiling.shift())
+    q["prior_inside"] = q.close.shift() <= q.ceiling.shift()
+    h["prior_below"] = h.close.shift() <= h.mid.shift()
+    q["breakout"] = (q.close > q.ceiling) & q.prior_inside
     q["recover"] = (q.rsi.shift() < 30) & (q.rsi >= 30) & (q.close > q.open)
     h["reclaim"] = (
-        (h.low <= h.mid)
-        & (h.close > h.mid)
-        & (h.close > h.open)
-        & (h.close.shift() <= h.mid.shift())
+        (h.low <= h.mid) & (h.close > h.mid) & (h.close > h.open) & h.prior_below
     )
     q = q.reindex(m.index, method="ffill")
     h = h.reindex(m.index, method="ffill")
@@ -79,7 +78,9 @@ def signals(df):
     crash = (m.close.pct_change(3) < -0.04) | (h.atr / h.close > 0.045)
     out = pd.DataFrame(index=m.index)
     out["price"] = m.close
-    out["volume"] = (m.volume * m.close).rolling(288).sum()
+    # Historical OHLCV-only research frames lack the Binance quote field.
+    turnover = m.quote_volume if "quote_volume" in m else m.volume * m.close
+    out["volume"] = turnover.rolling(288).sum()
     out["regime"] = np.select(
         [crash, up, falling, quiet],
         ["high volatility", "bullish", "bearish", "range"],
@@ -151,6 +152,8 @@ def signals(df):
     )
     out["adaptive"] = out.adaptive_source != ""
     combined.enrich(out, m, q, h)
+    if diagnostics is not None:
+        diagnostics.update(combined.explain(out, m, q, h))
     return out
 
 
@@ -218,7 +221,15 @@ def latest(rows, bar, model, plan, held_source=None, position=None, news=None):
     ):
         raise ValueError("Missing or stale 5m history")
     df = validate(frame(rows))
-    x = signals(df).iloc[-1]
+    # Spot kline field 7 is the USDT actually traded in this candle.
+    if any(len(row) < 8 or row[7] is None for row in rows):
+        raise ValueError("Missing Spot quote volume")
+    turnover = np.asarray([row[7] for row in rows], dtype=float)
+    if not np.isfinite(turnover).all() or (turnover < 0).any():
+        raise ValueError("Invalid Spot quote volume")
+    df["quote_volume"] = turnover
+    diagnostics = {} if model == "combined" else None
+    x = signals(df, diagnostics).iloc[-1]
     source = held_source or (
         x[model + "_source"] if model in ("adaptive", "combined") else model
     )
@@ -233,9 +244,16 @@ def latest(rows, bar, model, plan, held_source=None, position=None, news=None):
     why = "Waiting for " + MODELS[model] + " conditions"
     if model == "combined" and not held_source and not x.combined:
         source = ""
-        why = (
-            "Waiting for a confirmed breakout or pullback with rising trend and volume"
-        )
+        if x.volume < max(VOLUME, plan.min_volume):
+            why = "Insufficient 24h Spot volume"
+        elif bar % 900:
+            why = "Channel requires a 15m close. Pullback requires an hourly close."
+        elif not diagnostics["common"]["trend"]:
+            why = "Hourly trend is not bullish"
+        elif not (diagnostics["channel_ready"] or diagnostics["pullback_ready"]):
+            why = "Neither breakout nor pullback confirmed"
+        else:
+            why = "Volatility, trend strength or stop distance outside limits"
     if (
         model == "combined"
         and position
@@ -267,6 +285,7 @@ def latest(rows, bar, model, plan, held_source=None, position=None, news=None):
         gap=float(x[rule + "_gap"]) if rule else 0.0,
         reward=float(x.reward_multiple) if model == "combined" else 2.5,
         cutoff=cutoff,
+        entry_checks=diagnostics,
     )
 
 
@@ -328,6 +347,19 @@ def testnet_order(e, row, depth, now):
         reward=row.get("reward", 2.5),
     )
     # The full wallet must independently pass every account and exchange limit.
+    if "order_checks" in row:
+        rules = e.rules[s]
+        row["order_checks"].update(
+            cost=sig["cost"] / row["gap"] if row["gap"] > 0 else None,
+            prices=rules["min_price"]
+            <= sig["stop"]
+            < px
+            < sig["target"]
+            <= rules["max_price"],
+            reward=sig["rr"],
+            capacity=cap,
+            experiment=bool(q),
+        )
     if q and size(e.book, sig, e.plan.limits, e.rules[s], now, capacity=q) < q:
         q = 0
     return sig, q

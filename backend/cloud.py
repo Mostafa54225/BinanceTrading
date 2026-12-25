@@ -247,11 +247,31 @@ class CloudEngine(TestnetEngine):
         raise ValueError("Cloud scanner is locked")
 
     def snapshot(self):
-        return dict(
+        data = dict(
             super().snapshot(),
             cloud=True,
             recovering=self.state.get("recovering", False),
         )
+        for row in data["scanner"]:
+            symbol = row["symbol"]
+            rules = self.rules.get(symbol, {})
+            row["execution"] = dict(
+                listed=symbol in self.plan.pairs and bool(rules),
+                fresh=self.fresh(symbol),
+                protected=bool(
+                    rules.get("oco")
+                    and {"MARKET", "STOP_LOSS", "LIMIT_MAKER"}
+                    <= set(rules.get("types", []))
+                ),
+                minimum=rules.get("min_value"),
+                suspended=bool(self.stats.get(row["strategy"], {}).get("suspended")),
+                attempted=self.state.get("auto_trade_bar", 0) >= row["bar"],
+                window=0 <= time.time() - row["bar"] <= five.MAX_AGE,
+                ready=not self.store.failed and not self.state.get("review_required"),
+                synced=self.broker.verified
+                and time.time() - self.broker.last_sync <= 60,
+            )
+        return data
 
     def problems(self, now):
         issues = []
