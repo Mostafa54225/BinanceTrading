@@ -63,7 +63,7 @@ class TestnetEngine(Engine):
     @property
     def auto_amount(self):
         if self.state.get("active_model"):
-            return active.CAPITAL * min(self.plan.limits.asset, 0.15)
+            return min(active.ORDER_CAP, self.book["initial"] * self.plan.limits.asset)
         return NOTIONAL
 
     async def tick(self):
@@ -180,7 +180,7 @@ class TestnetEngine(Engine):
                 self.state["auto_5m"] = action == "auto_5m"
                 self.state["active_model"] = profile
                 message = (
-                    f"{active.MODELS[profile]} selected · 20 USDT Testnet budget"
+                    f"{active.MODELS[profile]} selected · 1,000 USDT Testnet budget"
                     if profile
                     else "5m Spot signals selected"
                     if self.auto
@@ -239,7 +239,7 @@ class TestnetEngine(Engine):
             if self.state.get("active_model") == "news"
             else None,
             active_equity=self.state.get("active_budget", {}).get(
-                "cash", active.CAPITAL
+                "cash", self.book["initial"]
             ),
             auto_amount=self.auto_amount,
             auto_max_age=five.MAX_AGE,

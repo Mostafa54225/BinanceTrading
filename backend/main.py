@@ -45,6 +45,7 @@ class Command(Strict):
         "practice",
         "end_practice",
         "auto_5m",
+        "profile",
         "hourly",
     ]
     mode: Mode | None = None
@@ -52,7 +53,17 @@ class Command(Strict):
     plan: Plan | None = None
     profile: (
         Literal[
-            "channel", "momentum", "rsi", "pullback", "adaptive", "combined", "news"
+            "channel",
+            "momentum",
+            "rsi",
+            "pullback",
+            "adaptive",
+            "combined",
+            "news",
+            "grid",
+            "mean",
+            "scalp",
+            "hybrid",
         ]
         | None
     ) = None
@@ -177,7 +188,7 @@ def create_app(cfg=None, online=True):
             return JSONResponse(
                 {"ok": not problems, "issues": problems},
                 503 if problems else 200,
-                headers={"X-Meridian-Build": "entry-checks-1"}
+                headers={"X-Meridian-Build": "testnet-1000-1"}
                 if os.getenv("MERIDIAN_NORTHFLANK") == "1"
                 else None,
             )
@@ -342,6 +353,17 @@ def create_app(cfg=None, online=True):
     async def control(body: Command):
         nonlocal engine
         a = body.action
+        if a == "profile":
+            if not cloud or not body.confirm:
+                raise HTTPException(409)
+            try:
+                async with gate:
+                    await engine.scanner_command(a, body.profile)
+            except ValueError:
+                raise HTTPException(
+                    409, "Pause and reconcile before switching"
+                ) from None
+            return {"ok": True}
         if cloud and a in (
             "mode",
             "settings",

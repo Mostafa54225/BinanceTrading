@@ -8,7 +8,7 @@ from typing import Literal
 import httpx
 from pydantic import Field, model_validator
 
-from . import active, five
+from . import active, five, profiles
 from .config import Plan, Risk, Settings
 from .execution import Unverified
 from .practice import PracticeBroker, TestnetEngine
@@ -27,18 +27,18 @@ PAIRS = [
 MODEL = "combined"
 
 
-def cloud_plan():
+def cloud_plan(slots=5):
     return Plan(
         pairs=PAIRS,
         strategies=["Channel"],
         min_volume=100000,
-        limits=Risk(slots=1, trailing=False),
+        limits=Risk(slots=slots, trailing=False),
     )
 
 
 class CloudSettings(Settings):
     mode: Literal["TESTNET"] = "TESTNET"
-    capital: float = Field(20, ge=20, le=20)
+    capital: float = Field(1000, ge=1000, le=1000)
     plan: Plan = Field(default_factory=cloud_plan)
     cloud_observe: bool = False
     secure_cookie: Literal[True] = True
@@ -122,7 +122,7 @@ class AllocatedExchange:
             raise Unverified("Invalid Testnet balance")
         if not self.state.get("funded"):
             if free < active.CAPITAL:
-                raise Unverified("Need at least 20 virtual USDT")
+                raise Unverified("Need at least 1000 virtual USDT")
             self.state["reserve"] = free - active.CAPITAL
             cash["free"] = active.CAPITAL
         else:
@@ -132,7 +132,44 @@ class AllocatedExchange:
         return dict(account, balances=balances)
 
 
+def raise_allocation(state):
+    """A deposit is not trading income. Preserve history and loss controls."""
+    book = state["book"]
+    if book["initial"] == active.CAPITAL:
+        return
+    if book["initial"] != 20 or book["positions"] or state.get("orders"):
+        raise Unverified("Cannot change an active ledger")
+    delta = active.CAPITAL - book["initial"]
+    if state.get("funded"):
+        if state["reserve"] < delta:
+            raise Unverified("Insufficient virtual reserve")
+        state["reserve"] -= delta
+    for account in (book, state.get("active_budget")):
+        if account is None:
+            continue
+        for field in ("initial", "cash", "peak", "last"):
+            if field in account:
+                account[field] += delta
+        for baseline in account["periods"].values():
+            baseline["start"] += delta
+    state["allocation_change"] = {"time": time.time(), "deposit": delta}
+
+
 class CloudBroker(PracticeBroker):
+    async def sync(self):
+        await super().sync()
+        e = self.e
+        if (
+            e.book["initial"] == 20
+            and not e.book["positions"]
+            and not e.store.pending(e.mode)
+        ):
+            self.verified = False
+            raise_allocation(e.state)
+            self.free["USDT"] += e.state["allocation_change"]["deposit"]
+            e.record("Reconciled Testnet allocation increased by 980 virtual USDT")
+            self.verified = True
+
     async def enter(self, sig, q, cid):
         e = self.e
         if (
@@ -140,10 +177,12 @@ class CloudBroker(PracticeBroker):
             or e.ex.mode != "TESTNET"
             or e.observer
             or not e.auto
-            or e.state.get("active_model") != MODEL
-            or sig.get("strategy") != active.MODELS[MODEL]
+            or e.state.get("active_model") not in profiles.PROFILES
+            or sig.get("strategy") != profiles.PROFILES[e.state["active_model"]]
             or sig["symbol"] not in PAIRS
-            or e.book["positions"]
+            or e.book["initial"] != active.CAPITAL
+            or sig["symbol"] in e.book["positions"]
+            or len(e.book["positions"]) >= e.plan.limits.slots
             or not 0 < q * sig["entry"] <= min(e.auto_amount, self.free.get("USDT", 0))
             or e.store.pending(e.mode)
         ):
@@ -160,16 +199,26 @@ class CloudEngine(TestnetEngine):
             saved.get("cloud") != 1
             or saved.get("practice")
             or not saved.get("auto_5m")
-            or saved.get("active_model") != MODEL
-            or saved["book"]["initial"] != active.CAPITAL
-            or Plan.model_validate(saved["plan"]) != cloud_plan()
+            or saved.get("active_model") not in profiles.PROFILES
+            or saved["book"]["initial"] not in (20, active.CAPITAL)
+            or Plan.model_validate(saved["plan"]) not in (cloud_plan(1), cloud_plan())
             or (saved.get("funded") and not 0 <= saved.get("reserve", -1) < math.inf)
         ):
             raise ValueError("Incompatible ledger. Reconcile before deployment.")
         super().__init__(cfg, store, mode, notify)
+        if not self.state.get("funded") and not store.pending(self.mode):
+            raise_allocation(self.state)
+        if self.plan != cloud_plan():
+            from .execution import fingerprint
+
+            self.plan = cloud_plan()
+            self.state["plan"] = self.plan.model_dump()
+            self.version = fingerprint(self.plan)
         self.ex = AllocatedExchange(self.ex, self.state)
         self.broker = CloudBroker(self)
-        self.state.update(cloud=1, auto_5m=True, active_model=MODEL)
+        selected = self.state.get("active_model", MODEL)
+        self.state.update(cloud=1, auto_5m=True, active_model=selected)
+        self.version += "-" + selected
         previous = saved["status"] if saved else "new"
         if store.pending(self.mode):
             self.state["review_required"] = True
@@ -188,6 +237,7 @@ class CloudEngine(TestnetEngine):
             self.observer
             or self.store.failed
             or not self.state.get("funded")
+            or (self.book["initial"] != active.CAPITAL and not self.book["positions"])
             or not self.broker.verified
             or not 0 <= now - self.broker.last_sync <= 60
             or not 0 <= now - self.metadata <= 2100
@@ -244,12 +294,32 @@ class CloudEngine(TestnetEngine):
         await super().command(action, symbol, plan)
 
     async def scanner_command(self, action, profile=None):
-        raise ValueError("Cloud scanner is locked")
+        async with self.lock:
+            if (
+                action != "profile"
+                or profile not in profiles.PROFILES
+                or self.state["status"] != "paused"
+                or self.state.get("recovering")
+                or self.state.get("review_required")
+                or self.book["positions"]
+                or self.state.get("orders")
+                or self.store.pending(self.mode)
+                or not self.observer
+                and not self.broker.verified
+            ):
+                raise ValueError("Pause and reconcile before switching")
+            self.state["active_model"] = profile
+            self.version = self.version.split("-")[0] + "-" + profile
+            self.scan_time = 0
+            self.scanner.clear()
+            self.record(f"Testnet strategy selected: {profiles.PROFILES[profile]}")
 
     def snapshot(self):
         data = dict(
             super().snapshot(),
             cloud=True,
+            allocation=self.book["initial"],
+            cloud_profiles=profiles.PROFILES,
             recovering=self.state.get("recovering", False),
         )
         for row in data["scanner"]:

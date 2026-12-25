@@ -64,7 +64,7 @@ def configure(env):
         MERIDIAN_NORTHFLANK="1",
         MERIDIAN_LOCAL_NEWS="1",
         MODE="TESTNET",
-        CAPITAL="20",
+        CAPITAL="1000",
         CLOUD_OBSERVE=observe,
         DATABASE_URL=db,
         # Argon2id uses the encoded parameters again on every login.

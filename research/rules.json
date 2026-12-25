@@ -1,0 +1,1514 @@
+{
+  "ETCUSDT": {
+    "step": 0.01,
+    "tick": 0.01,
+    "min_price": 0.01,
+    "max_price": 10000.0,
+    "min_qty": 0.01,
+    "max_qty": 21252.59470833,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "ATOMUSDT": {
+    "step": 0.01,
+    "tick": 0.001,
+    "min_price": 0.001,
+    "max_price": 10000.0,
+    "min_qty": 0.01,
+    "max_qty": 57777.52625,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "BCHUSDT": {
+    "step": 0.001,
+    "tick": 0.1,
+    "min_price": 0.1,
+    "max_price": 100000.0,
+    "min_qty": 0.001,
+    "max_qty": 1385.2716625,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "DOTUSDT": {
+    "step": 0.01,
+    "tick": 0.001,
+    "min_price": 0.001,
+    "max_price": 10000.0,
+    "min_qty": 0.01,
+    "max_qty": 90000.0,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "UNIUSDT": {
+    "step": 0.01,
+    "tick": 0.001,
+    "min_price": 0.001,
+    "max_price": 10000.0,
+    "min_qty": 0.01,
+    "max_qty": 90000.0,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "AAVEUSDT": {
+    "step": 0.001,
+    "tick": 0.01,
+    "min_price": 0.01,
+    "max_price": 100000.0,
+    "min_qty": 0.001,
+    "max_qty": 1043.34049166,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "NEARUSDT": {
+    "step": 0.1,
+    "tick": 0.001,
+    "min_price": 0.001,
+    "max_price": 1000.0,
+    "min_qty": 0.1,
+    "max_qty": 341575.65166666,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "FILUSDT": {
+    "step": 0.01,
+    "tick": 0.0001,
+    "min_price": 0.0001,
+    "max_price": 10000.0,
+    "min_qty": 0.01,
+    "max_qty": 242918.39783333,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "ARBUSDT": {
+    "step": 0.1,
+    "tick": 0.0001,
+    "min_price": 0.0001,
+    "max_price": 1000.0,
+    "min_qty": 0.1,
+    "max_qty": 1075016.36333333,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "SUIUSDT": {
+    "step": 0.1,
+    "tick": 0.0001,
+    "min_price": 0.0001,
+    "max_price": 1000.0,
+    "min_qty": 0.1,
+    "max_qty": 1246622.72666666,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "XLMUSDT": {
+    "step": 1.0,
+    "tick": 0.0001,
+    "min_price": 0.0001,
+    "max_price": 1000.0,
+    "min_qty": 1.0,
+    "max_qty": 1993933.87916666,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "ALGOUSDT": {
+    "step": 1.0,
+    "tick": 0.0001,
+    "min_price": 0.0001,
+    "max_price": 100000.0,
+    "min_qty": 1.0,
+    "max_qty": 922327.0,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "HBARUSDT": {
+    "step": 1.0,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 1000.0,
+    "min_qty": 1.0,
+    "max_qty": 5406964.76666666,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "INJUSDT": {
+    "step": 0.01,
+    "tick": 0.001,
+    "min_price": 0.001,
+    "max_price": 10000.0,
+    "min_qty": 0.01,
+    "max_qty": 20497.85883333,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "ICPUSDT": {
+    "step": 0.01,
+    "tick": 0.001,
+    "min_price": 0.001,
+    "max_price": 100000.0,
+    "min_qty": 0.01,
+    "max_qty": 64987.66875,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "OPUSDT": {
+    "step": 0.01,
+    "tick": 0.0001,
+    "min_price": 0.0001,
+    "max_price": 1000.0,
+    "min_qty": 0.01,
+    "max_qty": 1424825.71745833,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "APTUSDT": {
+    "step": 0.01,
+    "tick": 0.0001,
+    "min_price": 0.0001,
+    "max_price": 1000.0,
+    "min_qty": 0.01,
+    "max_qty": 284368.91375,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "SEIUSDT": {
+    "step": 0.1,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 1000.0,
+    "min_qty": 0.1,
+    "max_qty": 2074598.0375,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "RENDERUSDT": {
+    "step": 0.01,
+    "tick": 0.001,
+    "min_price": 0.001,
+    "max_price": 1000.0,
+    "min_qty": 0.01,
+    "max_qty": 103106.48545833,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "POLUSDT": {
+    "step": 0.1,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 1000.0,
+    "min_qty": 0.1,
+    "max_qty": 598044.22916666,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "BNBUSDT": {
+    "step": 0.001,
+    "tick": 0.1,
+    "min_price": 0.1,
+    "max_price": 100000.0,
+    "min_qty": 0.001,
+    "max_qty": 8179.72720833,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "ADAUSDT": {
+    "step": 0.1,
+    "tick": 0.0001,
+    "min_price": 0.0001,
+    "max_price": 1000.0,
+    "min_qty": 0.1,
+    "max_qty": 900000.0,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "AVAXUSDT": {
+    "step": 0.01,
+    "tick": 0.001,
+    "min_price": 0.001,
+    "max_price": 10000.0,
+    "min_qty": 0.01,
+    "max_qty": 32001.25116666,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "1000SATSUSDT": {
+    "step": 1.0,
+    "tick": 1e-08,
+    "min_price": 1e-08,
+    "max_price": 1.0,
+    "min_qty": 1.0,
+    "max_qty": 3443845903.0,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "BOMEUSDT": {
+    "step": 1.0,
+    "tick": 1e-07,
+    "min_price": 1e-07,
+    "max_price": 1.0,
+    "min_qty": 1.0,
+    "max_qty": 43685184.75,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "1MBABYDOGEUSDT": {
+    "step": 1.0,
+    "tick": 1e-07,
+    "min_price": 1e-07,
+    "max_price": 1.0,
+    "min_qty": 1.0,
+    "max_qty": 31734847.3,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "ACTUSDT": {
+    "step": 0.1,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 100.0,
+    "min_qty": 0.1,
+    "max_qty": 2337582.99083333,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "1000CATUSDT": {
+    "step": 0.1,
+    "tick": 1e-06,
+    "min_price": 1e-06,
+    "max_price": 1000.0,
+    "min_qty": 0.1,
+    "max_qty": 1212898.99166666,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "1000CHEEMSUSDT": {
+    "step": 1.0,
+    "tick": 1e-06,
+    "min_price": 1e-06,
+    "max_price": 1.0,
+    "min_qty": 1.0,
+    "max_qty": 48365968.9,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "BANANAS31USDT": {
+    "step": 1.0,
+    "tick": 1e-06,
+    "min_price": 1e-06,
+    "max_price": 10.0,
+    "min_qty": 1.0,
+    "max_qty": 1756181.6,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "BTCUSDT": {
+    "step": 1e-05,
+    "tick": 0.01,
+    "min_price": 0.01,
+    "max_price": 1000000.0,
+    "min_qty": 1e-05,
+    "max_qty": 232.69332479,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "ETHUSDT": {
+    "step": 0.0001,
+    "tick": 0.01,
+    "min_price": 0.01,
+    "max_price": 1000000.0,
+    "min_qty": 0.0001,
+    "max_qty": 6310.902005,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "LINKUSDT": {
+    "step": 0.01,
+    "tick": 0.001,
+    "min_price": 0.001,
+    "max_price": 10000.0,
+    "min_qty": 0.01,
+    "max_qty": 28853.951875,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "DOGEUSDT": {
+    "step": 1.0,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 1000.0,
+    "min_qty": 1.0,
+    "max_qty": 9000000.0,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "FLOKIUSDT": {
+    "step": 1.0,
+    "tick": 1e-08,
+    "min_price": 1e-08,
+    "max_price": 0.1,
+    "min_qty": 1.0,
+    "max_qty": 2334218541.4,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "BONKUSDT": {
+    "step": 1.0,
+    "tick": 1e-08,
+    "min_price": 1e-08,
+    "max_price": 1.0,
+    "min_qty": 1.0,
+    "max_qty": 36348600000.0,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "DOGSUSDT": {
+    "step": 1.0,
+    "tick": 1e-08,
+    "min_price": 1e-08,
+    "max_price": 1.0,
+    "min_qty": 1.0,
+    "max_qty": 155840814.95,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "CATIUSDT": {
+    "step": 0.1,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 100.0,
+    "min_qty": 0.1,
+    "max_qty": 355259.67583333,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "BROCCOLI714USDT": {
+    "step": 1.0,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 100.0,
+    "min_qty": 1.0,
+    "max_qty": 387306.05,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "GIGGLEUSDT": {
+    "step": 0.001,
+    "tick": 0.01,
+    "min_price": 0.01,
+    "max_price": 10000.0,
+    "min_qty": 0.001,
+    "max_qty": 1081.434525,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "LTCUSDT": {
+    "step": 0.001,
+    "tick": 0.01,
+    "min_price": 0.01,
+    "max_price": 100000.0,
+    "min_qty": 0.001,
+    "max_qty": 4614.52935,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "SOLUSDT": {
+    "step": 0.001,
+    "tick": 0.01,
+    "min_price": 0.01,
+    "max_price": 10000.0,
+    "min_qty": 0.001,
+    "max_qty": 90000.0,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "SHIBUSDT": {
+    "step": 1.0,
+    "tick": 1e-08,
+    "min_price": 1e-08,
+    "max_price": 1.0,
+    "min_qty": 1.0,
+    "max_qty": 46116860414.0,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "PEOPLEUSDT": {
+    "step": 0.1,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 1000.0,
+    "min_qty": 0.1,
+    "max_qty": 5221820.39,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "PEPEUSDT": {
+    "step": 1.0,
+    "tick": 1e-08,
+    "min_price": 1e-08,
+    "max_price": 0.1,
+    "min_qty": 1.0,
+    "max_qty": 92233720368.0,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "MEMEUSDT": {
+    "step": 1.0,
+    "tick": 1e-06,
+    "min_price": 1e-06,
+    "max_price": 100.0,
+    "min_qty": 1.0,
+    "max_qty": 85647857.35,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "NEIROUSDT": {
+    "step": 1.0,
+    "tick": 1e-08,
+    "min_price": 1e-08,
+    "max_price": 1.0,
+    "min_qty": 1.0,
+    "max_qty": 615105406.55,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "PENGUUSDT": {
+    "step": 1.0,
+    "tick": 1e-06,
+    "min_price": 1e-06,
+    "max_price": 1000.0,
+    "min_qty": 1.0,
+    "max_qty": 20474936.44583333,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "TRUMPUSDT": {
+    "step": 0.001,
+    "tick": 0.001,
+    "min_price": 0.001,
+    "max_price": 10000.0,
+    "min_qty": 0.001,
+    "max_qty": 229262.1781375,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "MUBARAKUSDT": {
+    "step": 0.1,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 100.0,
+    "min_qty": 0.1,
+    "max_qty": 761256.77625,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "XRPUSDT": {
+    "step": 0.1,
+    "tick": 0.0001,
+    "min_price": 0.0001,
+    "max_price": 10000.0,
+    "min_qty": 0.1,
+    "max_qty": 2815409.255,
+    "min_value": 5.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "VTHOUSDT": {
+    "step": 1.0,
+    "tick": 1e-06,
+    "min_price": 1e-06,
+    "max_price": 1000.0,
+    "min_qty": 1.0,
+    "max_qty": 29718492.2125,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "WIFUSDT": {
+    "step": 0.01,
+    "tick": 0.0001,
+    "min_price": 0.0001,
+    "max_price": 1000.0,
+    "min_qty": 0.01,
+    "max_qty": 170887.380875,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "TURBOUSDT": {
+    "step": 1.0,
+    "tick": 1e-06,
+    "min_price": 1e-06,
+    "max_price": 10.0,
+    "min_qty": 1.0,
+    "max_qty": 19262456.72083333,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "TSTUSDT": {
+    "step": 0.1,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 1000.0,
+    "min_qty": 0.1,
+    "max_qty": 541750.21166666,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  },
+  "TUTUSDT": {
+    "step": 1.0,
+    "tick": 1e-05,
+    "min_price": 1e-05,
+    "max_price": 10.0,
+    "min_qty": 1.0,
+    "max_qty": 727854.92083333,
+    "min_value": 1.0,
+    "max_value": 9000000.0,
+    "oco": true,
+    "types": [
+      "LIMIT",
+      "LIMIT_MAKER",
+      "MARKET",
+      "STOP_LOSS",
+      "STOP_LOSS_LIMIT",
+      "TAKE_PROFIT",
+      "TAKE_PROFIT_LIMIT"
+    ],
+    "trailing": {
+      "filterType": "TRAILING_DELTA",
+      "minTrailingAboveDelta": 10,
+      "maxTrailingAboveDelta": 2000,
+      "minTrailingBelowDelta": 10,
+      "maxTrailingBelowDelta": 2000
+    }
+  }
+}

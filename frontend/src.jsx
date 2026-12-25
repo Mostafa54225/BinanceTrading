@@ -23,6 +23,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import "./style.css";
+import benchmark from "./benchmark";
 
 const fmt = (v, n = 2) =>
   Number.isFinite(v)
@@ -116,7 +117,7 @@ function Settings({ t, d, send }) {
       {d.auto_5m && (
         <p className="muted">
           {d.active_model
-            ? d.active_models[d.active_model] + " · 20 USDT · Testnet"
+            ? d.active_models[d.active_model] + " · 1,000 USDT · Testnet"
             : t(
                 "5m auto uses Momentum 5m. Hourly strategies are suspended. Pair and risk settings still apply.",
                 "وضع الخمس دقائق يستخدم استراتيجية الزخم. استراتيجيات الساعة معلّقة وتظل إعدادات الأزواج والمخاطر سارية.",
@@ -381,52 +382,60 @@ function App() {
       "practice",
       "end_practice",
       "auto_5m",
+      "profile",
       "hourly",
     ].includes(action);
     if (
       confirm &&
       !window.confirm(
-        action === "auto_5m" && fields.profile
-          ? d.active_models[fields.profile] +
+        action === "profile"
+          ? t(
+              "Change the paused Testnet strategy to ",
+              "تغيير الاستراتيجية التجريبية المتوقفة إلى ",
+            ) +
+              d.cloud_profiles[fields.profile] +
+              "?"
+          : action === "auto_5m" && fields.profile
+            ? d.active_models[fields.profile] +
               " · " +
               (d.observer
                 ? t("Preview signals only?", "معاينة الإشارات فقط؟")
                 : t(
-                    "Start this Testnet strategy on the saved pairs with a shared 20 USDT test budget and a maximum of 3 USDT per entry?",
+                    "Start this Testnet strategy on the saved pairs with a shared 1,000 USDT test budget and a maximum of 100 USDT per entry?",
                     "تشغيل هذه الاستراتيجية التجريبية على الأزواج المحفوظة بميزانية مشتركة قدرها ٢٠ USDT وبحد أقصى ٣ USDT لكل صفقة؟",
                   ))
-          : action === "auto_5m"
-            ? d.observer
-              ? t(
-                  "Preview 5m Spot signals without orders?",
-                  "معاينة إشارات الخمس دقائق بدون أوامر؟",
-                )
-              : t(
-                  "Start continuous Testnet trading on 5m Spot signals? One position at a time, about 25 virtual USDT per buy. Positions stay open until a sell signal or protective exit. Hourly strategies will be suspended.",
-                  "تشغيل تداول تجريبي مستمر بناءً على إشارات السوق الفوري كل خمس دقائق؟ مركز واحد بنحو ٢٥ USDT افتراضية حتى إشارة البيع أو أمر الحماية. سيتم تعليق استراتيجيات الساعة.",
-                )
-            : action === "hourly"
-              ? t(
-                  "Switch back to hourly strategies and pause trading?",
-                  "العودة إلى استراتيجيات الساعة وإيقاف التداول مؤقتاً؟",
-                )
-              : action === "practice"
+            : action === "auto_5m"
+              ? d.observer
                 ? t(
-                    "Start up to 3 Testnet buy attempts at about 25 virtual USDT each? This suspends the strategy, buys a liquid configured pair and attempts to sell after 60 seconds. It pauses when finished. These are execution tests, not profit signals.",
-                    "بدء ثلاث محاولات شراء بحد أقصى بنحو ٢٥ USDT تجريبية لكل محاولة؟ سيتم تعليق الاستراتيجية ومحاولة البيع بعد ٦٠ ثانية والتوقف مؤقتاً عند الانتهاء.",
+                    "Preview 5m Spot signals without orders?",
+                    "معاينة إشارات الخمس دقائق بدون أوامر؟",
                   )
-                : action === "end_practice"
+                : t(
+                    "Start continuous Testnet trading on 5m Spot signals? One position at a time, about 25 virtual USDT per buy. Positions stay open until a sell signal or protective exit. Hourly strategies will be suspended.",
+                    "تشغيل تداول تجريبي مستمر بناءً على إشارات السوق الفوري كل خمس دقائق؟ مركز واحد بنحو ٢٥ USDT افتراضية حتى إشارة البيع أو أمر الحماية. سيتم تعليق استراتيجيات الساعة.",
+                  )
+              : action === "hourly"
+                ? t(
+                    "Switch back to hourly strategies and pause trading?",
+                    "العودة إلى استراتيجيات الساعة وإيقاف التداول مؤقتاً؟",
+                  )
+                : action === "practice"
                   ? t(
-                      "End the test and attempt to close the test position when running and verified?",
-                      "إنهاء الاختبار ومحاولة إغلاق المركز عند التشغيل والتحقق؟",
+                      "Start up to 3 Testnet buy attempts at about 25 virtual USDT each? This suspends the strategy, buys a liquid configured pair and attempts to sell after 60 seconds. It pauses when finished. These are execution tests, not profit signals.",
+                      "بدء ثلاث محاولات شراء بحد أقصى بنحو ٢٥ USDT تجريبية لكل محاولة؟ سيتم تعليق الاستراتيجية ومحاولة البيع بعد ٦٠ ثانية والتوقف مؤقتاً عند الانتهاء.",
                     )
-                  : t("Confirm operation", "تأكيد العملية") +
-                    " · " +
-                    d.mode +
-                    " / " +
-                    action +
-                    " " +
-                    (fields.symbol || fields.mode || ""),
+                  : action === "end_practice"
+                    ? t(
+                        "End the test and attempt to close the test position when running and verified?",
+                        "إنهاء الاختبار ومحاولة إغلاق المركز عند التشغيل والتحقق؟",
+                      )
+                    : t("Confirm operation", "تأكيد العملية") +
+                      " · " +
+                      d.mode +
+                      " / " +
+                      action +
+                      " " +
+                      (fields.symbol || fields.mode || ""),
       )
     )
       return;
@@ -730,7 +739,7 @@ function App() {
                         <option value="">Momentum 5m · 25 USDT</option>
                         {Object.entries(d.active_models).map(([key, name]) => (
                           <option key={key} value={key}>
-                            {name} · 20 USDT
+                            {name} · 1,000 USDT
                           </option>
                         ))}
                       </select>
@@ -1050,8 +1059,10 @@ function App() {
                       <p>
                         {t("Next 5m close", "الإغلاق التالي")}{" "}
                         <bdi>{entries.window}</bdi> ·{" "}
-                        {t("One position", "مركز واحد")} ·{" "}
-                        {d.active_model ? "≤" : "~"}
+                        {d.cloud
+                          ? t("Up to 5 positions", "حتى ٥ مراكز")
+                          : t("One position", "مركز واحد")}{" "}
+                        · {d.active_model ? "≤" : "~"}
                         {d.auto_amount} USDT
                       </p>
                     </div>
@@ -1224,6 +1235,53 @@ function App() {
         )}
         {tab === 2 && (
           <>
+            {d.cloud_profiles && (
+              <section className="box">
+                <div className="pad space-y-2">
+                  <h2>
+                    {t(
+                      "56-pair comparison · 1,000 USDT per strategy",
+                      "مقارنة ٥٦ زوجاً · ١٠٠٠ USDT لكل استراتيجية",
+                    )}
+                  </h2>
+                  <p>
+                    {t(
+                      "September–November 2026 · Spot replay with fees, spread and slippage. All five lost money and suspended entries. Suspension dates differ.",
+                      "سبتمبر إلى نوفمبر ٢٠٢٦ · محاكاة تشمل الرسوم والفارق والانزلاق. خسرت كل الاستراتيجيات وتوقفت عن الدخول في تواريخ مختلفة.",
+                    )}
+                  </p>
+                  <small>
+                    {t(
+                      "Historical simulation across 56 pairs. The cloud scanner uses 8 pairs. Higher costs include a one-bar delay.",
+                      "محاكاة تاريخية على ٥٦ زوجاً، والفحص السحابي على ٨ أزواج. سيناريو التكاليف الأعلى يشمل تأخير شمعة.",
+                    )}
+                  </small>
+                </div>
+                <Table
+                  empty={empty}
+                  labels={[
+                    t("Strategy", "الاستراتيجية"),
+                    t("Trades", "الصفقات"),
+                    t("Net USDT", "الصافي"),
+                    t("Higher costs", "تكاليف أعلى"),
+                    t("Fees", "رسوم"),
+                    t("Win %", "الفوز %"),
+                    t("Drawdown %", "التراجع %"),
+                    t("Suspended", "التوقف"),
+                  ]}
+                  rows={benchmark.map((r) => [
+                    d.cloud_profiles[r.key],
+                    r.trades,
+                    money(r.net),
+                    money(r.stress),
+                    fmt(r.fees),
+                    fmt(r.win),
+                    fmt(r.drawdown),
+                    r.halt,
+                  ])}
+                />
+              </section>
+            )}
             {study && (
               <section className="box">
                 <div className="pad space-y-2">
@@ -1409,16 +1467,49 @@ function App() {
             <section className="box pad space-y-4">
               <h2>
                 {t(
-                  "Cloud Testnet · fixed settings",
-                  "الشبكة التجريبية السحابية · إعدادات ثابتة",
+                  "Cloud Testnet · strategy",
+                  "الشبكة التجريبية السحابية · الاستراتيجية",
                 )}
               </h2>
               <p>
                 {t(
-                  "Channel + Trend Pullback · 5m scans · 20 virtual USDT starting balance · one position up to 3 USDT.",
-                  "القناة والتراجع مع الاتجاه · مسح كل ٥ دقائق · رصيد ابتدائي ٢٠ USDT تجريبية · مركز واحد حتى ٣ USDT.",
+                  "5m scans · 1,000 virtual USDT after reconciliation · five positions maximum · up to 100 USDT each.",
+                  "مسح كل ٥ دقائق · ١٠٠٠ USDT افتراضية بعد المطابقة · حتى خمسة مراكز بحد أقصى ١٠٠ لكل مركز.",
                 )}
               </p>
+              {d.cloud_profiles && (
+                <>
+                  <select
+                    aria-label={t(
+                      "Testnet strategy",
+                      "استراتيجية التداول التجريبي",
+                    )}
+                    value={d.active_model}
+                    disabled={
+                      d.status !== "paused" ||
+                      d.recovering ||
+                      positions.length > 0 ||
+                      d.orders.length > 0 ||
+                      (!d.observer && !d.verified)
+                    }
+                    onChange={(e) =>
+                      send("profile", { profile: e.target.value })
+                    }
+                  >
+                    {Object.entries(d.cloud_profiles).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                  <small>
+                    {t(
+                      "Switch while paused with no open positions or orders. Wait for a fresh scan before resuming.",
+                      "غيّر الاستراتيجية عند التوقف دون مراكز أو أوامر مفتوحة. انتظر فحصاً جديداً قبل الاستئناف.",
+                    )}
+                  </small>
+                </>
+              )}
               <p dir="ltr">{d.plan.pairs.join(" · ")}</p>
               <p className="muted">
                 {t(

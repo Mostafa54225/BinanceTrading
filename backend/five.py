@@ -232,7 +232,12 @@ async def decide(e, bar, order_plan):
                 e.record(f"5m SELL signal {s} | {row['why']}")
                 await e.close(s, "5m signal")
                 return
-        return
+        if (
+            not e.state.get("cloud")
+            or len(e.book["positions"]) >= e.plan.limits.slots
+            or e.book["initial"] != active.CAPITAL
+        ):
+            return
     if e.stats.get(name, {}).get("suspended"):
         e.auto_note = "5m trading suspended by the performance monitor"
         return
@@ -241,7 +246,11 @@ async def decide(e, bar, order_plan):
     e.auto_note = "No qualifying BUY this candle"
     for row in sorted(rows, key=lambda x: -x["score"]):
         s = row["symbol"]
-        if row["action"] != "BUY" or row["strategy"] != name:
+        if (
+            s in e.book["positions"]
+            or row["action"] != "BUY"
+            or row["strategy"] != name
+        ):
             continue
         row["order_checks"] = {}
         e.auto_note = f"{s} · waiting for volume and a fresh Testnet quote"

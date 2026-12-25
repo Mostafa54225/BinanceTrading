@@ -31,7 +31,7 @@ def main():
     )
     assert len(signals(frame)) == 1000
     cfg = CloudSettings(_env_file=None, cloud_observe=True)
-    assert create_app(cfg) and cfg.capital == 20 and cfg.mode == "TESTNET"
+    assert create_app(cfg) and cfg.capital == 1000 and cfg.mode == "TESTNET"
     print("Image self-test passed", arch)
 
 

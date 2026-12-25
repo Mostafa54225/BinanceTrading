@@ -645,10 +645,12 @@ function EntryBreakdown({ item, d, t, fmt }) {
           ],
           [
             t(
-              "No open position or attempt this bar",
-              "لا صفقة مفتوحة أو محاولة في الشمعة",
+              "Free slot, pair unheld and no attempt this bar",
+              "مركز متاح والزوج غير مملوك ولا محاولة في الشمعة",
             ),
-            !Object.keys(d.positions).length && !ex.attempted,
+            Object.keys(d.positions).length < d.plan.limits.slots &&
+              !d.positions[item.symbol] &&
+              !ex.attempted,
           ],
           [
             t("Listed pair and fresh quote", "زوج مدرج وسعر حديث"),

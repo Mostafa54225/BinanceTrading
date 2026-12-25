@@ -1,6 +1,6 @@
 # Meridian on Northflank
 
-This package deploys one web service to the same project and environment as the private PostgreSQL addon. It boots as an observer with a 20 virtual USDT allocation, scans public data for eight pairs every five minutes and places no orders. It does not import a desktop ledger.
+This package deploys one web service to the same project and environment as the private PostgreSQL addon. It boots as an observer with a 1,000 virtual USDT allocation, scans public data for eight pairs every five minutes and places no orders. It does not import a desktop ledger.
 
 ## 1. Create a runtime secret group
 
@@ -32,3 +32,11 @@ Wait for the service to run. Open its HTTPS URL, sign in and confirm Testnet obs
 Hourly issuer news checks share this service. The latest news cache uses ephemeral storage and is rebuilt after restart. Optional SEC checks require a contact email in SEC_CONTACT. Coverage and public data availability vary. Headlines never submit orders. This deployment does not include the Oracle host timers, external outage alerts or automatic database dumps.
 
 Only after verifying observer health and stopping any other bot using the same dedicated Spot Testnet account, you can configure TESTNET_KEY and TESTNET_SECRET as runtime secrets and set CLOUD_OBSERVE to false together. Use only Spot Testnet credentials. This enables order access and can automatically start a new ledger or resume a previously running one after reconciliation. An existing paused observer ledger may require Resume. Review existing positions before any change. No real-money trading is supported.
+
+## 5. Testnet strategies
+
+Default strategy is Channel + Trend Pullback. To switch, pause the bot with no open positions or pending orders, wait for account verification, select Settings → Testnet strategy, confirm and resume. Each entry is capped at 100 virtual USDT with up to five positions. A five-minute scan can return HOLD on all eight pairs.
+
+The previous 20 USDT allocation increases by 980 virtual USDT after reconciliation when flat and sufficiently funded. This preserves prior P&L and does not add funds to Binance. Check account status and pending orders if migration is blocked. Never delete the ledger to bypass reconciliation.
+
+[Offline comparison on 56 pairs](research/README.md) includes all 80 replay ledgers. Keep this research workload off the small web container.

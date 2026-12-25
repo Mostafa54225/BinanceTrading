@@ -3,12 +3,13 @@
 import numpy as np
 import pandas as pd
 
-from . import combined, stock_news
+from . import combined, profiles, stock_news
 from .download import frame, validate
 from .risk import check, floor_step, portfolio, size
 from .strategies import bars
 
-CAPITAL = 20.0
+CAPITAL = 1000.0
+ORDER_CAP = 100.0
 VOLUME = 2_000_000
 MODELS = {
     "channel": "Channel 15m + 1h",
@@ -20,7 +21,10 @@ MODELS = {
 SOURCES = ("channel", "momentum", "rsi", "pullback")
 MODELS["combined"] = "Channel + Trend Pullback"
 MODELS["news"] = "Earnings + Channel / Pullback"
+MODELS.update(profiles.PROFILES)
 REASONS = {
+    **profiles.REASONS,
+    "combined": "Trend regime with confirmed channel or pullback",
     "channel": "15m close above the prior 24h high with rising hourly trend and volume",
     "momentum": "5m impulse with rising 15m trend and above-average volume",
     "rsi": "15m RSI recovered above 30 outside a steep downtrend",
@@ -152,6 +156,7 @@ def signals(df, diagnostics=None):
     )
     out["adaptive"] = out.adaptive_source != ""
     combined.enrich(out, m, q, h)
+    profiles.enrich(out, m, q, h)
     if diagnostics is not None:
         diagnostics.update(combined.explain(out, m, q, h))
     return out
@@ -188,8 +193,9 @@ def order(
         cost=cost,
         rr=(target - quote - cost) / (quote - stop + cost),
     )
-    if model in ("combined", "news") and (
-        not combined.cost_ok(gap, cost) or source not in ("channel", "pullback")
+    if (model in ("combined", "news") or source == "combined") and (
+        not combined.cost_ok(gap, cost)
+        or source not in ("channel", "pullback", "combined")
     ):
         return sig, 0
     if (
@@ -231,7 +237,7 @@ def latest(rows, bar, model, plan, held_source=None, position=None, news=None):
     diagnostics = {} if model == "combined" else None
     x = signals(df, diagnostics).iloc[-1]
     source = held_source or (
-        x[model + "_source"] if model in ("adaptive", "combined") else model
+        x[model + "_source"] if model in ("adaptive", "combined", "hybrid") else model
     )
     rule = "combined" if model == "combined" else source
     score = float(x[rule + "_score"]) if rule else 0.0
@@ -255,11 +261,13 @@ def latest(rows, bar, model, plan, held_source=None, position=None, news=None):
         else:
             why = "Volatility, trend strength or stop distance outside limits"
     if (
-        model == "combined"
+        rule == "combined"
         and position
         and combined.profit_exit(position, bar, x.price, x.rolling_high, x.trail_gap)
     ):
         action, why = "SELL", "Profit retracement after a strong move"
+    elif position and rule == "grid" and profiles.next_rung(position, x.price):
+        action, why = "SELL", "Next grid level reached"
     elif held_source and x[rule + "_exit"]:
         action, why = "SELL", MODELS[rule] + " exit or volatility stop"
     elif held_source:
@@ -283,7 +291,7 @@ def latest(rows, bar, model, plan, held_source=None, position=None, news=None):
         spot_volume=float(x.volume),
         capacity=float(df.volume.iloc[-1]) * 0.001,
         gap=float(x[rule + "_gap"]) if rule else 0.0,
-        reward=float(x.reward_multiple) if model == "combined" else 2.5,
+        reward=float(x.reward_multiple) if rule == "combined" else 2.5,
         cutoff=cutoff,
         entry_checks=diagnostics,
     )
@@ -292,9 +300,9 @@ def latest(rows, bar, model, plan, held_source=None, position=None, news=None):
 def budget(e, now):
     """Track the shared experiment separately from the reconciled Testnet wallet."""
     if "active_budget" not in e.state:
-        e.state["active_budget"] = portfolio(CAPITAL)
+        e.state["active_budget"] = portfolio(e.book["initial"])
     b = e.state["active_budget"]
-    b["cash"] = CAPITAL + sum(
+    b["cash"] = b["initial"] + sum(
         p["net"] for p in e.book["closed"] if p["strategy"] in MODELS.values()
     )
     for p in e.book["positions"].values():
@@ -309,9 +317,10 @@ def testnet_order(e, row, depth, now):
         e.mode != "TESTNET"
         or e.ex.mode != "TESTNET"
         or e.observer
-        or e.book["positions"]
+        or row["symbol"] in e.book["positions"]
+        or len(e.book["positions"]) >= e.plan.limits.slots
     ):
-        raise ValueError("Testnet only, no existing position")
+        raise ValueError("Testnet only, available slot required")
     s = row["symbol"]
     model = e.state["active_model"]
     if model == "news" and (
@@ -320,7 +329,11 @@ def testnet_order(e, row, depth, now):
         or stock_news.vote_at(e.news, now) != "BUY"
     ):
         return {}, 0
-    if row["strategy"] != MODELS[model] or row["source"] not in SOURCES:
+    if row["strategy"] != MODELS[model] or row["source"] not in (
+        *SOURCES,
+        *profiles.LEGS,
+        "combined",
+    ):
         raise ValueError("Stale strategy")
     slip = max(
         e.plan.slip, depth["slip"], 0.001 if row["spot_volume"] < 10_000_000 else 0
